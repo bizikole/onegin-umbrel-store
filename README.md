@@ -28,6 +28,7 @@ GitHub Actions checks upstream releases every 6 hours and commits new manifest/i
 - Homelable: GitHub releases and prebuilt GHCR tags
 - Stremio Server: Docker Hub semver tags (`vX.Y.Z`)
 - TorrServer MatriX UN: highest ByLampa `MatriX.*.UN` GitHub release
+- JacRed: pinned at 3.21.0-oss; version bumps are manual
 
 The next umbrelOS refresh will then show the changed app version as an available update.
 

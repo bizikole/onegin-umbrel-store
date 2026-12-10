@@ -2,7 +2,7 @@ manifestVersion: 1
 id: onegin-jacred
 category: media
 name: JacRed
-version: "3.21.0-oss"
+version: "3.21.0-oss.1"
 tagline: Local torrent tracker index and search API
 description: >-
   Runs the JacRed torrent aggregator with a persistent local database and the
@@ -18,6 +18,5 @@ dependencies: []
 icon: https://raw.githubusercontent.com/jacred-fdb/jacred/main/docs/favicon.png
 gallery: []
 releaseNotes: >-
-  Initial Onegin Store package based on the official JacRed 3.21.0-oss image.
-  The local database is persisted in app data and refreshed by the cron schedule
-  included in the upstream image.
+  Package revision restores FlareSolverr, cffetch, and scheduled tracker parsing.
+  Cloudflare helper requests use the Umbrel HTTP proxy at 192.168.1.106:10808.

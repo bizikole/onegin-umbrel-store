@@ -1,0 +1,70 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: onegin-jacred_jacred_1
+      APP_PORT: 9117
+      PROXY_AUTH_ADD: "false"
+
+  jacred:
+    image: ghcr.io/jacred-fdb/jacred:3.21.0-oss
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Moscow
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/Data
+      - ${APP_DATA_DIR}/config:/app/config
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    restart: unless-stopped
+    network_mode: "service:jacred"
+    depends_on:
+      - jacred
+    environment:
+      LOG_LEVEL: info
+      TZ: Europe/Moscow
+      DISABLE_MEDIA: "true"
+
+  flaresolverr_crawl:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    restart: unless-stopped
+    network_mode: "service:jacred"
+    depends_on:
+      - jacred
+    environment:
+      LOG_LEVEL: info
+      PORT: "8193"
+      TZ: Europe/Moscow
+      DISABLE_MEDIA: "true"
+
+  cffetch:
+    image: ghcr.io/jacred-fdb/cffetch:latest
+    restart: unless-stopped
+    network_mode: "service:jacred"
+    depends_on:
+      - jacred
+    environment:
+      TZ: Europe/Moscow
+      CFFETCH_IMPERSONATE: chrome136
+
+  scheduler:
+    image: ghcr.io/jacred-fdb/jacred:3.21.0-oss
+    restart: unless-stopped
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        apk add --no-cache bash util-linux
+        cp /app/Data/run-job.sh /tmp/run-job.sh
+        sed 's#/opt/jacred/Data/run-job.sh#/tmp/run-job.sh#g' /app/Data/crontab > /etc/crontabs/root
+        chmod 755 /tmp/run-job.sh
+        chmod 600 /etc/crontabs/root
+        crond -f -l 8
+    network_mode: "service:jacred"
+    depends_on:
+      - jacred
+      - flaresolverr
+      - flaresolverr_crawl
+      - cffetch

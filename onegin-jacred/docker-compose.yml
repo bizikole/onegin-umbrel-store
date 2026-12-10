@@ -4,7 +4,6 @@ services:
       APP_HOST: onegin-jacred_jacred_1
       APP_PORT: 9117
       PROXY_AUTH_ADD: "false"
-
   jacred:
     image: ghcr.io/jacred-fdb/jacred:3.21.0-oss
     restart: unless-stopped
@@ -16,40 +15,30 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data:/app/Data
       - ${APP_DATA_DIR}/config:/app/config
-
   app_data_init:
     image: alpine:3.22
     user: "0:0"
     restart: "no"
     entrypoint: ["/bin/sh", "-ec"]
     command:
-      - chown -R 1000:1000 /app/Data /app/config
+      - |
+        chown -R 1000:1000 /app/Data /app/config
+        test -n "$$XHTTP_CONFIG"
+        printf '%s' "$$XHTTP_CONFIG" > /app/config/xray-client.json
+        chmod 644 /app/config/xray-client.json
     volumes:
       - ${APP_DATA_DIR}/data:/app/Data
       - ${APP_DATA_DIR}/config:/app/config
-
-  singbox:
-    image: ghcr.io/sagernet/sing-box:v1.14.8
+  xray:
+    image: ghcr.io/xtls/xray-core:26.11.9
     restart: unless-stopped
     network_mode: "service:jacred"
     depends_on:
       jacred:
         condition: service_healthy
-    environment:
-      SINGBOX_CONFIG: ""
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        test -n "$$SINGBOX_CONFIG"
-        printf '%s' "$$SINGBOX_CONFIG" > /tmp/config.json
-        exec sing-box run -c /tmp/config.json
-    healthcheck:
-      test: ["CMD", "sing-box", "check", "-c", "/tmp/config.json"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
+    command: ["run", "-config", "/usr/local/etc/xray/client.json"]
+    volumes:
+      - ${APP_DATA_DIR}/config/xray-client.json:/usr/local/etc/xray/client.json:ro
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     restart: unless-stopped
@@ -57,14 +46,13 @@ services:
     depends_on:
       jacred:
         condition: service_healthy
-      singbox:
+      xray:
         condition: service_started
     environment:
       LOG_LEVEL: info
       TZ: Europe/Moscow
       DISABLE_MEDIA: "true"
       PROXY_URL: http://127.0.0.1:8888
-
   flaresolverr_crawl:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     restart: unless-stopped
@@ -72,7 +60,7 @@ services:
     depends_on:
       jacred:
         condition: service_healthy
-      singbox:
+      xray:
         condition: service_started
     environment:
       LOG_LEVEL: info
@@ -80,7 +68,6 @@ services:
       TZ: Europe/Moscow
       DISABLE_MEDIA: "true"
       PROXY_URL: http://127.0.0.1:8888
-
   cffetch:
     image: ghcr.io/jacred-fdb/cffetch:latest
     restart: unless-stopped
@@ -88,13 +75,12 @@ services:
     depends_on:
       jacred:
         condition: service_healthy
-      singbox:
+      xray:
         condition: service_started
     environment:
       TZ: Europe/Moscow
       CFFETCH_IMPERSONATE: chrome136
       CFFETCH_PROXY: http://127.0.0.1:8888
-
   scheduler:
     image: ghcr.io/jacred-fdb/jacred:3.21.0-oss
     restart: unless-stopped

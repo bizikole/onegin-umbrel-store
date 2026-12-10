@@ -10,8 +10,22 @@ services:
   jacred:
     image: ghcr.io/jacred-fdb/jacred:3.21.0-oss
     restart: unless-stopped
+    depends_on:
+      app_data_init:
+        condition: service_completed_successfully
     environment:
       TZ: Europe/Moscow
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/Data
+      - ${APP_DATA_DIR}/config:/app/config
+
+  app_data_init:
+    image: alpine:3.22
+    user: "0:0"
+    restart: "no"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - chown -R 1000:1000 /app/Data /app/config
     volumes:
       - ${APP_DATA_DIR}/data:/app/Data
       - ${APP_DATA_DIR}/config:/app/config

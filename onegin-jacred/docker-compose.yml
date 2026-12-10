@@ -58,7 +58,7 @@ services:
       jacred:
         condition: service_healthy
       singbox:
-        condition: service_healthy
+        condition: service_started
     environment:
       LOG_LEVEL: info
       TZ: Europe/Moscow
@@ -73,7 +73,7 @@ services:
       jacred:
         condition: service_healthy
       singbox:
-        condition: service_healthy
+        condition: service_started
     environment:
       LOG_LEVEL: info
       PORT: "8193"
@@ -89,7 +89,7 @@ services:
       jacred:
         condition: service_healthy
       singbox:
-        condition: service_healthy
+        condition: service_started
     environment:
       TZ: Europe/Moscow
       CFFETCH_IMPERSONATE: chrome136

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: onegin-jacred
 category: media
 name: JacRed
-version: "3.21.0-oss.2"
+version: "3.21.0-oss.3"
 tagline: Local torrent tracker index and search API
 description: >-
   Runs the JacRed torrent aggregator with a persistent local database and the
@@ -18,5 +18,6 @@ dependencies: []
 icon: https://raw.githubusercontent.com/jacred-fdb/jacred/main/docs/favicon.png
 gallery: []
 releaseNotes: >-
-  Adds a private, local sing-box VLESS Reality proxy for FlareSolverr and
-  cffetch. VPN credentials are kept in Umbrel app settings, not this repository.
+  Adds a private Xray VLESS XHTTP proxy for FlareSolverr and cffetch. VPN
+  credentials are kept in Umbrel app settings, not this repository.
+

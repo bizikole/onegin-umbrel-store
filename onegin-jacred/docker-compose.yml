@@ -37,3 +37,4 @@ services:
     restart: unless-stopped
     network_mode: "service:jacred"
     depends_on:
+      - jacred

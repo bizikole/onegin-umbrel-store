@@ -47,7 +47,7 @@ services:
         if [ ! -x "$${binary}" ] || [ ! -f "$${marker}" ] || [ "$$(cat "$${marker}")" != "$${MATRIX_TAG}" ]; then
           echo "Downloading ByLampa $${MATRIX_TAG} ($${pattern})..."
           api="https://api.github.com/repos/bylampa/Matrix/releases/tags/$${MATRIX_TAG}"
-          asset_url="$$(curl -fsSL -H 'Accept: application/vnd.github+json'`-A 'onegin-umbrel-store' "$${api}" | jq -r --arg p "$${pattern}" '.assets[] | select(.name | contains($$p)) | .browser_download_url' | head -n 1)"
+          asset_url="$$(curl -fsSL -H 'Accept: application/vnd.github+json' -A 'onegin-umbrel-store' "$${api}" | jq -r --arg p "$${pattern}" '.assets[] | select(.name | contains($$p)) | .browser_download_url' | head -n 1)"
           if [ -z "$${asset_url}" ] || [ "$${asset_url}" = "null" ]; then
             echo "ERROR: ByLampa release asset not found: $${MATRIX_TAG} / $${pattern}" >&2
             exit 1
